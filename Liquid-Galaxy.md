@@ -10,7 +10,8 @@ Liquid Galaxy consists of 3 or more computers for multiple displays, and each co
   <img src="https://4.bp.blogspot.com/-7b7WffM7F1Y/W9CZdmA0llI/AAAAAAAGsAU/YJvQxTaSgOIX6uDBwT96vrSFA5U_eFvAACLcBGAs/s640/lleida-al-liquidgalaxy.jpg" alt="Liquid Galaxy Image">
 </div>
 
-
+<br>
+---
 # Setting up a Liquid Galaxy System on your machine
 
 ### Step 1: install ubuntu image from the [drive link](https://drive.google.com/file/d/1QwMDFWuutEt5Gs1KCvR5XDtkMOMfRqdP/view?usp=shar)
@@ -123,9 +124,10 @@ bash <(curl -s https://raw.githubusercontent.com/LiquidGalaxyLAB/liquid-galaxy/m
 For more information please check up the [Liquid Galaxy Installation Guide](https://github.com/LiquidGalaxyLAB) and The [Training Provided](https://youtu.be/jz-QZi__10c?si=SjxrbuDSZQXv6kRl)
 
 
+<br>
+--- 
 
 # Common Liquid Galaxy Commands to Control the LG:
-
 <br>
 
 ### Relaunch Command
