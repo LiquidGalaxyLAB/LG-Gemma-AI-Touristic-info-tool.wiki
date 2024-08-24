@@ -1,0 +1,3 @@
+I couldn't have reached this milestone without the incredible support of the Liquid Galaxy community. From Andreu, the LG admin, to my mentor Claudia, and co-mentors Emilie and Irene, their valuable feedback was instrumental throughout this journey. A special thanks also goes to Oscar and the Liquid Galaxy Lab testers for their assistance during the testing process and in getting the app uploaded to the Play Store.
+
+I am so grateful to have been part of GSoC 2024 with Liquid Galaxy!
