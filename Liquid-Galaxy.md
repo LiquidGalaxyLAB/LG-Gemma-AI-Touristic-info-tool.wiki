@@ -124,4 +124,107 @@ For more information please check up the [Liquid Galaxy Installation Guide](http
 
 
 
+# Common Liquid Galaxy Commands to Control the LG:
+
+<br>
+
+### Relaunch Command
+
+You can implement a “for loop” for the amount of screen number you have (i.e: 3) then execute:
+
+```bash
+"'/home/$user/bin/lg-relaunch' > /home/$user/log.txt"
+```
+
+Then execute :
+
+```bash
+"""RELAUNCH_CMD="\\
+if [ -f /etc/init/lxdm.conf ]; then
+  export SERVICE=lxdm
+elif [ -f /etc/init/lightdm.conf ]; then
+  export SERVICE=lightdm
+else
+  exit 1
+fi
+if  [[ \\\$(service \\\$SERVICE status) =~ 'stop' ]]; then
+  echo $pw | sudo -S service \\\${SERVICE} start
+else
+  echo $pw | sudo -S service \\\${SERVICE} restart
+fi
+" && sshpass -p $pw ssh -x -t lg@lg$i "\$RELAUNCH_CMD\"""
+```
+
+Where you can change $user with the username of the LG machine, and $pw is the password of the LG machine, while $i represents the lg machine which is specified in the for loop.
+
+
+<br>
+
+### The Reboot Command
+
+
+You can implement a “for loop” for the amount of screen number you have (i.e: 3) then execute:
+
+```bash
+'sshpass -p $pw ssh -t lg$i "echo $pw | sudo -S reboot"'
+```
+
+Where you can change $pw with the password of the LG machine, while $i represents the lg machine you specified in the for loop
+
+Example of the function with the for loop:
+```flutter
+Future<void> reboot() async {
+    final pw = _sshData.passwordOrKey;
+    final user = _sshData.username;
+
+    final result = await getScreenAmount();
+    if (result != null) {
+      screenAmount = int.parse(result);
+    }
+
+    for (var i = screenAmount; i >= 1; i--) {
+      try {
+        await _sshData
+            .execute('sshpass -p $pw ssh -t lg$i "echo $pw | sudo -S reboot"');
+      } catch (e) {
+        // ignore: avoid_print
+        print(e);
+      }
+    }
+  }
+```
+
+<br>
+
+### The shutDown command:
+
+You can implement a “for loop” for the amount of screen number you have (i.e: 3) then execute:
+
+```bash
+'sshpass -p $pw ssh -t lg$i "echo $pw | sudo -S poweroff"'
+```
+
+Where you can change $pw with the password of the LG machine, while $i represents the lg machine you specified in the for loop
+
+<br>
+
+### Puts the given content into the `/tmp/query.txt` file
+
+```bash
+'echo "$content" > /tmp/query.txt'
+```
+
+Where you can change $content with the content you want to execute in /tmp/query.txt
+
+<br>
+
+### Sending KML to slave machine:
+
+```bash
+"echo '$content' > /var/www/html/kml/slave_$screen.kml"
+```
+
+Where you can change $content with the content you want to execute in on slave machine, and $screen with the slave screen number
+
+<br>
 
