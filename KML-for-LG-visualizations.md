@@ -468,7 +468,10 @@ Some of the KML tags where you will need to replace with your own data or variab
 ```
 
 > Note that to avoid having the balloon on the LG rig move up and down when flying to a location, or during a Tour. You can use the provided ScreenOverlay while adding the html balloon content in the description tag.
+
 > You can change the balloonVisibility by changing it to 1 or 0 according to your usage.
+
+<br>
 
 These are the main commands and functions you might use in any LG project
 
