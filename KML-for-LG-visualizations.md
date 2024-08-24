@@ -1,3 +1,6 @@
+This part is gathering all common KML tags that are used in multiple LG projects. you can find more about KMLs from [here](https://developers.google.com/kml/documentation/kml_tut)
+
+# Common Flutter Functions for sending KMLs:
 
 <br>
 
