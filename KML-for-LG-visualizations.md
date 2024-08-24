@@ -1,10 +1,15 @@
-This part is gathering all common KML tags that are used in multiple LG projects. you can find more about KMLs from [here](https://developers.google.com/kml/documentation/kml_tut)
+# About KMLs
+
+Keyhole Markup Language (KML) is a file format used to display geographic data in an Earth browser such as Google Earth. You can create KML files to pinpoint locations, add image overlays, expose rich data in new ways.
+
+It is a very important aspect in our project as we use it to send data to the Liquid Galaxy to view our Project logos as image overlay, or add placemarks for certain POI “point of interest”, show a balloon on the LG where it can include 3D models, text descriptions, images, polygons and many more. You could also use it for certain functionalities such as touring and orbiting and customizing them as you want. Each location has an associated longitude and latitude, and view-specific data such as heading, altitude and tilt can be provided to define the “Look At” or “Camera view” for geospatial data
+
+You can refer to the [documentation](https://developers.google.com/kml/documentation), if you want to dive deeper to KMLs and make the user enjoy a unique experience using your app!!
+
 
 <br>
 
 # Common Flutter Functions for sending KMLs:
-
-<br>
 
 ### Clearing the kml function in flutter:
 
