@@ -11,7 +11,8 @@ Liquid Galaxy consists of 3 or more computers for multiple displays, and each co
 </div>
 
 <br>
----
+
+
 # Setting up a Liquid Galaxy System on your machine
 
 ### Step 1: install ubuntu image from the [drive link](https://drive.google.com/file/d/1QwMDFWuutEt5Gs1KCvR5XDtkMOMfRqdP/view?usp=shar)
@@ -125,7 +126,7 @@ For more information please check up the [Liquid Galaxy Installation Guide](http
 
 
 <br>
---- 
+
 
 # Common Liquid Galaxy Commands to Control the LG:
 <br>
