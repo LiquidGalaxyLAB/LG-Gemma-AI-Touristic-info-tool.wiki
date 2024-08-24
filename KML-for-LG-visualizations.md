@@ -450,6 +450,26 @@ Some of the KML tags where you will need to replace with your own data or variab
 
 <br>
 
+### ScreenOverlay Tag
+```kml
+ <ScreenOverlay id="$overlayID">
+        <name>$name</name>
+        <overlayXY x="$overlayX" y="$overlayY" xunits="fraction" yunits="fraction"/>
+        <screenXY x="$screenX" y="$screenY" xunits="fraction" yunits="fraction"/>
+        <rotationXY x="0" y="0" xunits="fraction" yunits="fraction"/>
+        <size x="$sizeX" y="$sizeY" xunits="fraction" yunits="fraction"/>
+        <description>
+        <![CDATA[
+          $content
+        ]]>
+        </description>
+        <gx:balloonVisibility>1</gx:balloonVisibility>
+      </ScreenOverlay>
+```
+
+> Note that to avoid having the balloon on the LG rig move up and down when flying to a location, or during a Tour. You can use the provided ScreenOverlay while adding the html balloon content in the description tag.
+> You can change the balloonVisibility by changing it to 1 or 0 according to your usage.
+
 These are the main commands and functions you might use in any LG project
 
 
