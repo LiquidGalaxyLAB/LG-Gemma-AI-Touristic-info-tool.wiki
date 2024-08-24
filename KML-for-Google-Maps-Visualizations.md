@@ -1,0 +1,2 @@
+Visualization is a very important part in all Liquid Galaxy applications, and since not everyone can have access to an LG rig, the apps has to function standalone through Google Maps. However, there is no official way for showing KML in Google Maps, but what we can do is tweak the native code for each platform. Since we are working with Android, I am going to explain the steps of uploading KML on Google Maps.
+
