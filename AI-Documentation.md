@@ -219,7 +219,7 @@ While the container worked well on my local machine, it often didn't perform as 
 
 The LG server runs on Rocky Linux 9. Having a system similar to this on your computer can help you debug unexpected problems that may occur on their system and fix them.
 
-1. **Step 1: Installing WSL**
+1. **Installing WSL**
 
 Windows Subsystem for Linux allows developers to access the power of both Windows and Linux at the same time on a Windows machine. The easiest supported way of installing WSL for the first time is using the installation command in the command prompt.
 
@@ -235,13 +235,13 @@ wsl --install
 
 <br>
 
-2. **Step 2: Downloading Rocky Linux**
+2. **Downloading Rocky Linux**
 
 Download the Official Rocky Linux 9 image from the [CDN](https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-Container-Base.latest.x86_64.tar.xz)
 
 <br>
 
-3. **Step 3: Importing Rocky Linux into WSL**
+3. **Importing Rocky Linux into WSL**
 
 Now we need to import Rocky Linux into our WSL in order to be able to run the distro on our windows machine.
 
@@ -253,9 +253,9 @@ Now we need to import Rocky Linux into our WSL in order to be able to run the di
 wsl --import <Distro> <InstallLocation> <FileName>
 ```
 where:
-* <Distro> is the name you want for your distribution. for example let's call it "Rocky-9"
-* <InstallLocation> is where you want you distribution to be installed. let's install it in "C:\Rocky-9"
-* <FileName> is the path to your Rocky Linux 9 image. let's assume it was downloaded to the Downloads folder "C:\Users\USERNAME\Downloads"
+* `<Distro>` is the name you want for your distribution. for example let's call it "Rocky-9"
+* `<InstallLocation>` is where you want you distribution to be installed. let's install it in "C:\Rocky-9"
+* `<FileName>` is the path to your Rocky Linux 9 image. let's assume it was downloaded to the Downloads folder "C:\Users\USERNAME\Downloads"
 
 So the final command would be 
 
@@ -265,7 +265,7 @@ wsl --import Rocky-9 "C:\Rocky-9" "C:\Users\USERNAME\Downloads\Rocky-9-Container
 
 <br>
 
-4. **Step 4: Running your Rocky Linux Instance**
+4. **Running your Rocky Linux Instance**
 
 You can now run your Rocky Linux distribution at any time.
 - Type CMD into your search bar.
