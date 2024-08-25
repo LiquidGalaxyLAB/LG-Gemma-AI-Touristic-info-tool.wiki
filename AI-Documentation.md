@@ -281,6 +281,8 @@ or in our case:
 wsl -d Rocky-9
 ```
 
+Please refer to the [official Rocky Linux Installation](https://docs.rockylinux.org/guides/interoperability/import_rocky_to_wsl/) for more details!
+
 <br>
 
 ***
