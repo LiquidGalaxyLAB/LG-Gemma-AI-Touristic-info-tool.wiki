@@ -19,7 +19,7 @@ You should be able to find this:
 2. Navigate to Gradle Scripts-> build.gradle (google_maps_flutter_android)
 
 3. Add to the dependencies:
-```
+```java
 implementation 'com.google.maps.android:android-maps-utils:3.6.0'
 ```
 ![](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/blob/main/ai_touristic_info_tool/assets/wiki/Picture19.png?raw=true)
@@ -30,7 +30,7 @@ implementation 'com.google.maps.android:android-maps-utils:3.6.0'
 
 5. Add the following part of code in Method `onMethodCall`:
 
-```
+```java
 case"map#addKML":
       int resourceId = call.argument("resourceId");
       try {
@@ -53,7 +53,7 @@ import com.google.maps.android.data.kml.KmlLayer;
 ```
 
 7. Navigate to android->app->java->com.example.ai_touristic_info_tool->MainActivity.java and write down the following code:
-```
+```java
 package com.example.temp
 
 import android.os.Bundle
@@ -102,7 +102,7 @@ class MainActivity: FlutterActivity() {
 
 8. Last step is to add a function `addKml` in your flutter project for uploading the KML in res directory into google maps
 
-```
+```dart
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
