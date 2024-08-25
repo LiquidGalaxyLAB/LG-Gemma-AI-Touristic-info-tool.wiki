@@ -1141,8 +1141,143 @@ Example:
 
 ## Langserve and FastAPI for deployment
 
+Langserve is a specialized framework designed for deploying AI models and applications with a focus on real-time performance and scalability. Built on top of FastAPI, Langserve leverages FastAPI's capabilities to create high-performance web applications. FastAPI's features, including its support for asynchronous programming and real-time data handling, make it ideal for serving machine learning models efficiently.
+
+Langserve supports streaming responses, which are essential for applications that need to handle continuous data streams or provide real-time updates. Its architecture is optimized for low-latency interactions, ensuring that your AI-powered services can respond quickly to user queries. By combining Langserve with FastAPI, you can deploy interactive AI applications with seamless integration of real-time data processing and efficient API management.
+
+Refer to the [official documentation](https://python.langchain.com/v0.2/docs/langserve/) for more details!
+
+There are 2 ways where you can leverage Langserve 
+
+<br>
+
+**1. Using the LangServe generated endpoints**
+
+To utilize the LangServe endpoints in your application, follow these steps:
+
+<br>
+
+- **Define the Request Handler Function:**  Create an asynchronous function, `handle_request`, that returns the LangChain chain:
+
+```python
+async def handle_request(user_query:str):
+
+      # code logic here...
+
+        rag_chain = (
+            {"context": retriever, "question": RunnablePassthrough()}
+            | prompt
+            | llm
+            | parser
+        )
+        return rag_chain
+```
+
+<br>
+
+- **Initialize the Runnable Chain:** Use the RunnableLambda to initialize the chain with your handle_request function:
+
+```python
+chain = RunnableLambda(handle_request)
+```
+
+<br>
+
+> **What is RunnableLambda**
+RunnableLambda is a component in LangChain that allows you to wrap a regular function so it can be executed as part of a LangChain pipeline. It turns your function into a `runnable` object that integrates smoothly with LangChain's chaining mechanism.
+> **Why Use It?** Seamless Integration: It lets you incorporate custom logic into LangChain pipelines easily. Asynchronous Execution: Handles asynchronous tasks efficiently. Modularity: Promotes reusable and modular code components.
+> In the context of our project, we used RunnableLambda to wrap the handle_request function: This allows the handle_request function, which encapsulates the core logic for processing user queries and generating responses, to be executed as part of the LangChain pipeline. By integrating it with RunnableLambda, you ensure that it can be managed and executed within the LangChain framework, enabling a more seamless and effective implementation of your application's logic.
+
+<br>
+
+- **Add LangServe App Routes:** Add the app routes provided by LangServe:
+
+```python
+add_routes(app,
+           runnable= chain, 
+           path="/rag", 
+           enable_feedback_endpoint=True,
+           enable_public_trace_link_endpoint=True,
+           playground_type="default"
+        )
+```
+
+<br>
+
+- **Add Custom Endpoints:** You can also define your own endpoints, such as a health check endpoint:
+
+```python
+@app.get("/health")
+async def health_check():
+    return JSONResponse(status_code=200, content={"status": "OK"})
+```
+
+<br>
+
+- **Start the Server:** Finally, add code to start your server using `uvicorn`:
+
+```python
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8085)
+```
+
+<br>
+
+You can access the endpoints via the following URLs:
+
+- `$baseUrl/rag/stream_events`
+- `$baseUrl/health`
 
 
+<br>
+
+
+**2. Making your own endpoints**
+
+For more customization, you can implement your own endpoints by following those steps:
+
+- **Define your `get_api_handler` by using a `RunnableLambada` on your `handle_request` function, and define your `path`:**
+
+```python
+async def _get_api_handler() -> APIHandler:
+    """Prepare a RunnableLambda."""
+    return APIHandler(RunnableLambda(handle_request), path="/rag")
+```
+
+<br>
+
+- **Define your endpoints:**
+```python
+@app.post("/rag/astream")
+async def rag_astream(
+    request: Request, runnable: Annotated[APIHandler, Depends(_get_api_handler)]
+) -> EventSourceResponse:
+    """Handle astream request."""
+    # The API Handler validates the parts of the request
+    # that are used by the runnnable (e.g., input, config fields)
+    return await runnable.astream_events(request)
+
+
+@app.post("/rag/streamlog")
+async def rag_stream_log(
+    request: Request, runnable: Annotated[APIHandler, Depends(_get_api_handler)]
+) -> EventSourceResponse:
+    """Handle stream log request."""
+    # The API Handler validates the parts of the request
+    # that are used by the runnnable (e.g., input, config fields)
+    return await runnable.stream_log(request)
+```
+
+<br>
+
+- **Start the Server:** Finally, add code to start your server using `uvicorn`:
+
+```python
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8085)
+```
 
 <br>
 
