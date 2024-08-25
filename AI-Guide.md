@@ -178,12 +178,28 @@ RUN echo '#!/bin/bash\nollama serve &\nsleep 5\nollama pull gemma2:9b-instruct-q
 
 ## Docker Issues & Challenges from a `technical aspect`
 
+One of the main challenges I encountered was realizing the need to open firewall access to the port and ensure that both the NVIDIA driver and toolkit were installed for Docker to detect the GPU.
 
+While the container worked well on my local machine, it often didn't perform as expected on the AI server at Lleida Lab. To resolve this and gain better insights for debugging, I attempted to replicate the environment of the Liquid Galaxy AI server on my machine. 
+
+<br>
 
 ## Ollama with Langchain for running Local Models
 
+To run the Gemma model locally with LangChain and leverage its chaining mechanism, I found that the most effective solution was through Ollama. Initially, I attempted to use TensorFlow and Hugging Face, but LangChain's integration with these platforms wasn't fully supported specifically for Gemma locally, leading to several issues. This is why I ultimately chose Ollama to run my models locally with LangChain. Fortunately, Langchain supported Ollama, which made it much easier for this integration to occur.
 
-## RAG (Reterival Augment Generation)
+To achieve this, all you need to do is [download Ollama](https://ollama.com/) on your machine, pull your models then you can easily integrate those lines in your code:
+
+```python
+llm = Ollama(model="gemma2:9b-instruct-q4_K_M", num_ctx=8192)
+embeddings = OllamaEmbeddings(model='nomic-embed-text:v1.5', num_ctx=8192, show_progress=True)
+```
+
+Check out the [Ollama official guide](https://github.com/ollama/ollama) for more information!
+
+<br>
+
+## RAG (Retrieval Augment Generation)
 +webscraping
 
 ## Prompt Engineering
