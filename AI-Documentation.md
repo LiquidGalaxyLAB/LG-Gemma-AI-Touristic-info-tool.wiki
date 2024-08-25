@@ -1046,7 +1046,11 @@ final stream = chain.stream(userQuery);
       };
 ```
 
-### Integrating Real-Time Data Streams in Flutter UI
+<br>
+
+***
+
+## Integrating Real-Time Data Streams in Flutter UI
 
 In Flutter, you define a `StreamController` to manage the stream of events. You then use a `StreamBuilder` to listen to this stream and update the UI in real-time based on the stream's data
 
