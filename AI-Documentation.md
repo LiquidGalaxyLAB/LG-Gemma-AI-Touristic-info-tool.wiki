@@ -1185,7 +1185,9 @@ chain = RunnableLambda(handle_request)
 
 > **What is RunnableLambda**
 RunnableLambda is a component in LangChain that allows you to wrap a regular function so it can be executed as part of a LangChain pipeline. It turns your function into a `runnable` object that integrates smoothly with LangChain's chaining mechanism.
+
 > **Why Use It?** Seamless Integration: It lets you incorporate custom logic into LangChain pipelines easily. Asynchronous Execution: Handles asynchronous tasks efficiently. Modularity: Promotes reusable and modular code components.
+
 > In the context of our project, we used RunnableLambda to wrap the handle_request function: This allows the handle_request function, which encapsulates the core logic for processing user queries and generating responses, to be executed as part of the LangChain pipeline. By integrating it with RunnableLambda, you ensure that it can be managed and executed within the LangChain framework, enabling a more seamless and effective implementation of your application's logic.
 
 <br>
