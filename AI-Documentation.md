@@ -794,28 +794,60 @@ chain = prompt | llm | parser
 If you are interested in running the AI-Gemma code by yourself, or even contributing to it, you can follow those steps:
 
 1. Go to the project root directory
+
 2. Navigate to AI_Gemma_Model directory
+
 3. Navigate to gemma_app
+
 4. Open a terminal in the current gemma_app directory
+
 5. Create a new python env:
 ```bash
 python -m venv env
 ```
+
 6. Go to your env directory and activate your env:
 ```bash
 Scripts\activate
 ```
+
 7. Go back to gemma_app directory and install the requirements.txt file
 ```bash
 pip install --no-cache-dir -r requirements.txt
 ```
-8. Make sure you are in gemma_app directory and run the app file:
+
+8. Install playwright
+```bash
+playwright install --with-deps chromium
+```
+
+9. [Install Ollama](https://ollama.com/download) according to you system enviornment (i.e. windows, linux or macOS)
+
+10. Pull the Gemma model `gemma2:9b-instruct-q4_K_M` and Pull the embeddings model `nomic-embed-text:v1.5`
+```bash
+ollama pull gemma2:9b-instruct-q4_K_M
+```
+```bash
+ollama pull nomic-embed-text:v1.5
+```
+
+** If you prefer using any other models, you can check the [Ollama Models](https://ollama.com/library) and choose your preferred model then navigate to gemma_app directory, open app.py and change the model names:
+
+```python
+llm = Ollama(model="gemma2:9b-instruct-q4_K_M", num_ctx=8192)
+embeddings = OllamaEmbeddings(model='nomic-embed-text:v1.5', num_ctx=8192, show_progress=True)
+```
+
+You can also change the models parameters upon your preference. Refer to the [documentation here](https://api.python.langchain.com/en/latest/llms/langchain_community.llms.ollama.Ollama.html)
+
+11. Make sure you are in gemma_app directory and run the app file:
 ```bash
 python app.py
 ```
 
 This will start the server locally from the source-code without docker. 
-If you want to just run the docker container please follow the [docker manual guide]()
+
+If you want to just run the docker container please follow the [docker manual guide](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#docker-user-guide-for-running-gemma-locally).
 
 <br>
 
