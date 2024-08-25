@@ -1,5 +1,28 @@
 In this Section, I will go Through a detailed documentation about all the challanges I faced in my AI-integration and my approach in solving them, as well as some of the technologies I used.
 
+## Table of Contents:
+
+- [What is Langchain?](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#what-is-langchain)
+- [Gemini vs. Gemma](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#gemini-vs-gemma)
+- [Docker user-guide for running Gemma locally](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#docker-user-guide-for-running-gemma-locally)
+- [Creating a dockerfile with Ollama](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#creating-a-dockerfile-with-ollama-from-a-technical-aspect)
+- [Docker issues and challenges](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#docker-issues--challenges-from-a-technical-aspect)
+- [Ollama with Langchain for running local models](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#ollama-with-langchain-for-running-local-models)
+- [RAG (Retrieval Augment Generation)](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#rag-retrieval-augment-generation)
+- [Project AI architecture](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#project-ai-architecture-overview)
+- [Web Scraping & Web Loaders](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#web-scraping-and-web-loaders)
+- [Prompt Engineering](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#prompt-engineering)
+- [Output Parsers and its challenges](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#output-parsers-and-its-challenges)
+- [Real-life stream of model responses](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#real-life-stream-of-models-responses)
+- [Integrating Real-Time Data Streams in Flutter UI](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#integrating-real-time-data-streams-in-flutter-ui)
+- [LangServe and FastAPI for deployment](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#langserve-and-fastapi-for-deployment)
+- [Gemini with Langchain flutter package](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#gemini-with-langchain-flutter-package)
+- [Building Gemma AI from source code](https://github.com/LiquidGalaxyLAB/LG-Gemma-AI-Touristic-info-tool/wiki/AI-Documentation#building-from-the-source-code)
+
+<br>
+
+***
+
 <br>
 
 ## What is Langchain
