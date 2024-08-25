@@ -332,7 +332,7 @@ This project integrates Langchain and Langserve to create a robust system that l
 
 ## Web Scraping and Web Loaders
 
-### Web Scraping:
+### Web Scraping
 
 Since web scraping was a crucial component of my application, I explored various methods to fetch URLs, preferably at no cost. Here are some of the approaches I considered:
 
@@ -510,6 +510,53 @@ The Flutter Function:
 <br>
 
 In conclusion, DuckDuckGo and Google Search were the top choices, with Google Search being the final option due to its comprehensive coverage and lack of cost.
+
+<br>
+
+
+### Web Loaders
+
+After web scraping, I utilized Web Loaders to asynchronously load web content into documents. Once the content was loaded, I transformed the HTML into text, enabling me to split it into chunks and convert it into embeddings. I chose Asynchromium for this task because of its efficiency in handling asynchronous operations, allowing for faster and more scalable data processing.
+
+Asynchromium was particularly well-suited for this project due to its ability to manage multiple concurrent tasks, reducing wait times and improving overall performance. Additionally, I employed Playwright, a powerful web automation tool, to facilitate the loading and interaction with web pages. Playwright's robust features, including multi-browser support and precise control over web elements, made it an excellent choice for ensuring accurate and reliable data extraction. The combination of Asynchromium and Playwright provided a highly effective solution for handling large volumes of web content efficiently.
+
+To use Asynchromium, playwright had to be installed by those commands:
+```bash
+pip install playwright
+```
+```bash
+playwright install --with-deps chromium
+```
+
+Then you can add your python code for web loading and turning into embeddings that can be saved in vectorstores such as ChromDB in this case:
+```python
+ general_fetched_urls = scrape_urls(user_query)
+        # general_fetched_urls=[]
+
+        # Load Data
+        loader = AsyncChromiumLoader(general_fetched_urls, user_agent="MyAppUserAgent")
+        docs = await loader.aload()
+
+        html2text = Html2TextTransformer()
+        docs_transformed = html2text.transform_documents(docs, kwargs={"parse_only": bs4.SoupStrainer(class_=("post-title", "post-header", "post-content"))})
+
+        # Filter out non-English documents
+        def is_english(text):
+            try:
+                return detect(text) == 'en'
+            except:
+                return False
+
+        docs_transformed_english = [doc for doc in docs_transformed if is_english(doc.page_content)]
+
+        # Split documents
+        text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+        splits = text_splitter.split_documents(docs_transformed_english)
+
+        # Store embeddings into vectorstore
+        vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
+        retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+```
 
 <br>
 
@@ -740,4 +787,41 @@ chain = prompt | llm | parser
 <br>
 
 ***
+
+
+## Building from the source-code
+
+If you are interested in running the AI-Gemma code by yourself, or even contributing to it, you can follow those steps:
+
+1. Go to the project root directory
+2. Navigate to AI_Gemma_Model directory
+3. Navigate to gemma_app
+4. Open a terminal in the current gemma_app directory
+5. Create a new python env:
+```bash
+python -m venv env
+```
+6. Go to your env directory and activate your env:
+```bash
+Scripts\activate
+```
+7. Go back to gemma_app directory and install the requirements.txt file
+```bash
+pip install --no-cache-dir -r requirements.txt
+```
+8. Make sure you are in gemma_app directory and run the app file:
+```bash
+python app.py
+```
+
+This will start the server locally from the source-code without docker. 
+If you want to just run the docker container please follow the [docker manual guide]()
+
+<br>
+
+***
+
+
+
+
 
