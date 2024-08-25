@@ -215,6 +215,66 @@ One of the main challenges I encountered was realizing the need to open firewall
 
 While the container worked well on my local machine, it often didn't perform as expected on the AI server at Lleida Lab. To resolve this and gain better insights for debugging, I attempted to replicate the environment of the Liquid Galaxy AI server on my machine. 
 
+### Installing a system similar to the LG server's system
+
+The LG server runs on Rocky Linux 9. Having a system similar to this on your computer can help you debug unexpected problems that may occur on their system and fix them.
+
+1. **Step 1: Installing WSL**
+
+Windows Subsystem for Linux allows developers to access the power of both Windows and Linux at the same time on a Windows machine. The easiest supported way of installing WSL for the first time is using the installation command in the command prompt.
+
+- Type CMD into your search bar.
+- Right-click the "Command Prompt" and open it as an Administrator.
+- Type in the following command:
+
+```bash
+wsl --install
+```
+
+> This command will enable the features necessary to run WSL and install the Ubuntu distribution of Linux.
+
+2. **Step 2: Downloading Rocky Linux**
+
+Download the Official Rocky Linux 9 image from the [CDN](https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-Container-Base.latest.x86_64.tar.xz)
+
+3. **Step 3: Importing Rocky Linux into WSL**
+
+Now we need to import Rocky Linux into our WSL in order to be able to run the distro on our windows machine.
+
+- Type CMD into your search bar.
+- choose the "Command Prompt".
+- Type the following command 
+
+```bash
+wsl --import <Distro> <InstallLocation> <FileName>
+```
+where:
+* <Distro> is the name you want for your distribution. for example let's call it "Rocky-9"
+* <InstallLocation> is where you want you distribution to be installed. let's install it in "C:\Rocky-9"
+* <FileName> is the path to your Rocky Linux 9 image. let's assume it was downloaded to the Downloads folder "C:\Users\USERNAME\Downloads"
+
+So the final command would be 
+
+```bash
+wsl --import Rocky-9 "C:\Rocky-9" "C:\Users\USERNAME\Downloads\Rocky-9-Container-Base.latest.x86_64.tar.xz"
+```
+
+4. **Step 4: Running your Rocky Linux Instance**
+
+You can now run your Rocky Linux distribution at any time.
+- Type CMD into your search bar.
+- choose the "Command Prompt".
+- Type the following command:
+
+```bash
+wsl -d <Distro>
+```
+
+or in our case:
+```bash
+wsl -d Rocky-9
+```
+
 <br>
 
 ***
