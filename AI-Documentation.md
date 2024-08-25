@@ -233,9 +233,13 @@ wsl --install
 
 > This command will enable the features necessary to run WSL and install the Ubuntu distribution of Linux.
 
+<br>
+
 2. **Step 2: Downloading Rocky Linux**
 
 Download the Official Rocky Linux 9 image from the [CDN](https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-Container-Base.latest.x86_64.tar.xz)
+
+<br>
 
 3. **Step 3: Importing Rocky Linux into WSL**
 
@@ -258,6 +262,8 @@ So the final command would be
 ```bash
 wsl --import Rocky-9 "C:\Rocky-9" "C:\Users\USERNAME\Downloads\Rocky-9-Container-Base.latest.x86_64.tar.xz"
 ```
+
+<br>
 
 4. **Step 4: Running your Rocky Linux Instance**
 
