@@ -867,7 +867,7 @@ final http.Client _client = http.Client();
 ```dart
 final stream = rag_response.stream;
 ```
-6. Start your streaming process, and use `yield` to yield data as soon as they are generated
+6. Start your streaming process, and use `yield` to yield data as soon as they are generated, and do not forget to add `await`
 
 Full Function implemented for Streaming Gemma responses through `stream_events` endpoint with different kind of messages for progress bars, and full result at the end.
 
@@ -1014,9 +1014,39 @@ Full Function implemented for Streaming Gemma responses through `stream_events` 
 
 ### Streaming with Gemini API through LangChain flutter package
 
+During refactoring the code from Gemma to Gemini, the streaming was handled differently
 
+1. You have to ensure that the return type of your function is `Stream<dynamic>`
+2. You have to add `async*` to your function 
+3. define your chain, and call `stream` method
+```dart
+final stream = chain.stream(userQuery);
+```
+4. yield your data and do not forget to add `await`
+```dart
+  await for (var result in stream) {
+        final placeCount = RegExp(r'name').allMatches(result.toString()).length;
+        if (result.toString().contains('name:')) {
+          if (currPlaceCount < placeCount) {
+            currPlaceCount = placeCount;
+            yield {
+              'type': 'message',
+              'data': 'Streaming',
+            };
+          }
+        }
+        yield {
+          'type': 'stream',
+          'data': result,
+        };
+      }
+      yield {
+        'type': 'message',
+        'data': 'Preparing visualizations'
+      };
+```
 
-### Streaming in Flutter UI.
+### Integrating Real-Time Data Streams in Flutter UI
 
 In Flutter, you define a `StreamController` to manage the stream of events. You then use a `StreamBuilder` to listen to this stream and update the UI in real-time based on the stream's data
 
@@ -1122,6 +1152,62 @@ Example:
 
 ## Gemini With Langchain flutter package
 
+Toward the end of the project, I needed to refactor the code to switch from using the Gemma API to the Gemini API. To make this change quickly and without disrupting the system's architecture, I utilized [Langchain flutter package[(https://pub.dev/packages/langchain)
+
+This package was similar with some limitations to original LangChain Framework tailored for python. Let me walk you through some of the important code changes:
+
+1. Defining your model and your embeddings:
+
+```dart
+final embeddings = GoogleGenerativeAIEmbeddings(
+        apiKey: apiKey,
+      );
+
+ChatGoogleGenerativeAI llm = ChatGoogleGenerativeAI(
+        apiKey: apiKey,
+        defaultOptions: ChatGoogleGenerativeAIOptions(
+          model: "gemini-1.0-pro",
+        ),
+      );
+```
+
+2. Defining vectorStore and Retrieval
+
+```dart
+final vectorStore = MemoryVectorStore(embeddings: embeddings);
+final retriever = vectorStore.asRetriever();
+final setupAndRetrieval = Runnable.fromMap<String>({
+        'context': retriever.pipe(
+          Runnable.mapInput(
+              (docs) => docs.map((d) => d.pageContent).join('\n')),
+        ),
+        'question': Runnable.passthrough(),
+      });
+
+```
+3. Defining the parser:
+
+```dart
+final outputParser = JsonOutputParser<ChatResult>();
+```
+
+4. Defining your chain
+
+```dart
+Set<String> inputVariables = {};
+inputVariables.add('question');
+final chain = setupAndRetrieval
+          .pipe(
+              PromptTemplate(inputVariables: inputVariables, template: prompt))
+          .pipe(llm)
+          .pipe(outputParser);
+```
+
+5. Stream or Invoke your response
+```dart
+final stream = chain.stream(userQuery);
+//or  final result = chain.invoke(userQuery);
+```
 
 <br>
 
