@@ -201,7 +201,7 @@ While the container worked well on my local machine, it often didn't perform as 
 
 To run the Gemma model locally with LangChain and leverage its chaining mechanism, I found that the most effective solution was through Ollama. Initially, I attempted to use TensorFlow and Hugging Face, but LangChain's integration with these platforms wasn't fully supported specifically for Gemma locally, leading to several issues. This is why I ultimately chose Ollama to run my models locally with LangChain. Fortunately, Langchain supported Ollama, which made it much easier for this integration to occur.
 
-To achieve this, all you need to do is [download Ollama](https://ollama.com/) on your machine, pull your models:
+To achieve this, all you need to do is [download Ollama](https://ollama.com/download) on your machine, pull your models:
 
 ```bash
 ollama pull `model-name`
@@ -210,8 +210,8 @@ ollama pull `model-name`
 then you can easily integrate those lines in your code:
 
 ```python
-llm = Ollama(model="gemma2:9b-instruct-q4_K_M", num_ctx=8192)
-embeddings = OllamaEmbeddings(model='nomic-embed-text:v1.5', num_ctx=8192, show_progress=True)
+llm = Ollama(model="`model-name`", num_ctx=8192)
+embeddings = OllamaEmbeddings(model='`model-name`', num_ctx=8192, show_progress=True)
 ```
 
 Check out the [Ollama official guide](https://github.com/ollama/ollama) for more information!
@@ -232,7 +232,7 @@ RAG operates in two main phases:
 
 - **Retrieval Phase:** In this phase, relevant documents or pieces of information are retrieved from a pre-existing knowledge base, database, or external source based on the input query. This step ensures that the model has access to up-to-date and contextually relevant information.
 
-- ** Generation Phase:** The retrieved information is then used as context for the language model to generate a response or output. By grounding the generation in real-world data, RAG helps reduce hallucinations (fabricated or incorrect information) and enhances the overall quality of the output.
+- **Generation Phase:** The retrieved information is then used as context for the language model to generate a response or output. By grounding the generation in real-world data, RAG helps reduce hallucinations (fabricated or incorrect information) and enhances the overall quality of the output.
 
 ### Why is RAG helpful?
 
@@ -775,6 +775,335 @@ chain = prompt | llm | parser
 
 ## Real-life Stream of models responses
 
+The ability to stream responses from AI models in real-time is crucial, especially when dealing with large outputs or when immediate feedback is required. Streaming responses allows users to start processing and displaying data as it becomes available, rather than waiting for the entire response to be generated. This is very beneficial in our application so users can see the places progress, each place at a time instead of waiting for the whole 10 places to get generated!
+
+### Streaming Support in LangChain
+
+LangChain provides robust support for streaming AI model responses, making it easier to implement real-time interaction with models. Two key functions that facilitate this are astream and stream.
+
+- **astream:** This asynchronous function enables streaming of model responses in real-time. It’s particularly useful when dealing with large datasets or when the response time is critical. By using astream, you can start processing parts of the model's response as soon as they are generated, without waiting for the entire output to be completed.
+
+- **stream:** Similar to astream, the stream function allows for real-time response streaming, but is designed for synchronous execution. This is ideal for applications where you need to maintain a simple synchronous workflow while still benefiting from the efficiency of streaming.
+
+### Streaming During Deployment with LangServe
+
+When deploying AI models using LangChain's LangServe, streaming support is seamlessly integrated. LangServe supports streaming endpoints, which means that clients can connect to these endpoints and receive real-time data as it is processed by the model. This is particularly advantageous in deployment scenarios where low latency and immediate data availability are critical.
+
+
+### Streaming with Gemma locally
+
+To be able to stream the responses, you have to make sure your functions are `async` and that you are using `aload` instead of `load`
+
+```python
+
+async def handle_request(user_query:str):
+        
+        general_fetched_urls = scrape_urls(user_query)
+
+        # Load Data
+        loader = AsyncChromiumLoader(general_fetched_urls, user_agent="MyAppUserAgent")
+        docs = await loader.aload()
+
+        # rest of your code
+```
+
+1. Streaming with Gemma through the code-base
+
+To stream and just print your output in a terminal, you can easily add this function where you use LangChain's `stream` method instead of `invoke`:
+```python
+for chunk in rag_chain.stream("question " "Theme Parks World Wide"):
+     print(chunk, end="|", flush=True) 
+```
+
+2. Streaming with Gemma through LangServe deployment
+
+To be able to have a streaming endpoint, we can easily do that through Langserve as it offers endpoints such as:
+
+- POST /your_runnable_path/invoke - invoke the runnable on a single input
+- POST /your_runnable_path/batch - invoke the runnable on a batch of inputs
+- POST /your_runnable_path/stream - invoke on a single input and stream the output
+- POST /your_runnable_path/stream_log - invoke on a single input and stream the output, including output of intermediate steps as it's generated
+= POST /your_runnable_path/astream_events - invoke on a single input and stream events as they are generated, including from intermediate steps.
+- GET /your_runnable_path/input_schema - json schema for input to the runnable
+- GET /your_runnable_path/output_schema - json schema for output of the runnable
+- GET /your_runnable_path/config_schema - json schema for config of the runnable
+
+All you have to do is `add_routes` to your runnable chain.
+
+```python
+add_routes(app,
+           runnable= chain, 
+           path="/rag", 
+           enable_feedback_endpoint=True,
+           enable_public_trace_link_endpoint=True,
+           playground_type="default"
+        )
+```
+
+Please refer to [LangServe documentation](https://python.langchain.com/v0.2/docs/langserve/) for more information!
+
+After this, you will need to integrate it with your app, in this case our flutter application as a `service`.
+
+1. You have to ensure that the return type of your function is `Stream<dynamic>`
+2. You have to add `async*` to your function
+3. Make your request to your desired LangServe endpoint, in this case `stream_events`
+```dart
+final http.Client _client = http.Client();
+    final rag_url = Uri.parse('$baseUrl/rag/stream_events');
+    final rag_headers = {
+      'Content-Type': 'application/json',
+      'accept': 'text/event-stream',
+    };
+    final rag_body = json.encode({'input': input});
+    final request = http.Request('POST', rag_url)
+      ..headers.addAll(rag_headers)
+      ..body = rag_body;
+```
+4. Send your request
+```dart
+ final rag_response = await _client.send(request);
+```
+5. define your stream
+```dart
+final stream = rag_response.stream;
+```
+6. Start your streaming process, and use `yield` to yield data as soon as they are generated
+
+Full Function implemented for Streaming Gemma responses through `stream_events` endpoint with different kind of messages for progress bars, and full result at the end.
+
+```dart
+  Stream<dynamic> postaStreamEventsGemma(BuildContext context,
+      {required String input}) async* {
+    final http.Client _client = http.Client();
+    final rag_url = Uri.parse('$baseUrl/rag/stream_events');
+    final rag_headers = {
+      'Content-Type': 'application/json',
+      'accept': 'text/event-stream',
+    };
+    final rag_body = json.encode({'input': input});
+    final request = http.Request('POST', rag_url)
+      ..headers.addAll(rag_headers)
+      ..body = rag_body;
+
+    if (!await isServerAvailable()) {
+      yield {
+        'type': 'error',
+        // 'data': 'The server is currently unavailable. Please try again later.'
+        'data': AppLocalizations.of(context)!
+            .aiGenerationAPIGemma_serverNotAvailable
+      };
+      return;
+    }
+
+    final rag_response = await _client.send(request);
+    final stream = rag_response.stream;
+
+    Map<String, dynamic> outputStrJson;
+    List<PlacesModel> pois = [];
+    try {
+      await for (var event
+          in stream.transform(utf8.decoder).transform(LineSplitter())) {
+        if (event.startsWith('data: ')) {
+          String jsonData = event.substring(6);
+          Map<String, dynamic> jsonMap = jsonDecode(jsonData);
+          String chunk = '';
+          if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_chain_start') {
+            yield {
+              'type': 'message',
+              // 'data': "RAG (Retrieval Augmented Generation) Chain Starting ..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages1
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_retriever_start') {
+            yield {
+              'type': 'message',
+              // 'data': "Getting Retrieval ready..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages2
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_retriever_end') {
+            yield {
+              'type': 'message',
+              // 'data': "Retrieval Initialized ..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages3
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_prompt_start') {
+            yield {
+              'type': 'message',
+              // 'data': "Preparing Prompt ..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages4
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_prompt_end') {
+            yield {
+              'type': 'message',
+              //  'data': "Prompt Ready ..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages5
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_llm_start') {
+            yield {
+              'type': 'message',
+              // 'data': "Getting Gemma LLM Model ready..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages6
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_llm_stream') {
+            chunk = jsonMap['data']['chunk'];
+            yield {'type': 'chunk', 'data': chunk};
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_llm_end') {
+            yield {
+              'type': 'message',
+              // 'data': "End of Chain ..."
+              'data': AppLocalizations.of(context)!
+                  .aiGenerationAPIGemma_progressMessages7
+            };
+          } else if (jsonMap.containsKey('event') &&
+              jsonMap['event'] == 'on_chain_end' &&
+              jsonMap['name'] == '/rag') {
+            // the output
+            outputStrJson = jsonMap['data']['output'];
+            List<dynamic> places = outputStrJson['places'];
+            for (int i = 0; i < places.length; i++) {
+              Map<String, dynamic> place = places[i];
+              String location =
+                  '${place['name']}, ${place['address']}, ${place['city']}, ${place['country']}';
+              MyLatLng latlng =
+                  await GeocodingService().getCoordinates(location);
+              PlacesModel poi = PlacesModel(
+                id: i + 1,
+                name: place['name'],
+                description: place['description'],
+                address: place['address'],
+                city: place['city'],
+                country: place['country'],
+                ratings: place['ratings'],
+                amenities: place['reviews'],
+                price: place['price'],
+                sourceLink: place['sourceLink'],
+                latitude: latlng.latitude,
+                longitude: latlng.longitude,
+              );
+              pois.add(poi);
+            }
+            yield {'type': 'result', 'data': pois};
+          }
+        }
+      }
+    } catch (e) {
+      yield {
+        'type': 'error',
+        // 'data': 'An error occurred while generating the response: $e'
+        'data': AppLocalizations.of(context)!
+            .aiGenerationAPIGemma_errorresponsegeneration(e.toString())
+      };
+    } finally {
+      _client.close();
+    }
+  }
+```
+
+### Streaming with Gemini API through LangChain flutter package
+
+
+
+### Streaming in Flutter UI.
+
+In Flutter, you define a `StreamController` to manage the stream of events. You then use a `StreamBuilder` to listen to this stream and update the UI in real-time based on the stream's data
+
+- StreamController: Manages the stream of events or data. You can add data to the stream by using the add method, and close the stream when done.
+
+- StreamBuilder: Listens to the stream and rebuilds the UI whenever new data is emitted. It acts as a subscriber to the stream and helps update the UI in real-time as the data changes.
+
+1. **Step1: Define your stream controllers as `late`:**
+
+```dart
+late StreamController<dynamic> _messageController;
+late StreamController<dynamic> _chunkController;
+late StreamController<dynamic> _errorController;
+```
+
+2. **Step2: Initialize the stream controllers in init function and call your streaming endpoint**
+
+Here I have `messageController` for progress bar intuitive messages, as well as `chunkController` for streaming each chunk, as well as `errorController ` for showing any errors.
+
+```dart
+ @override
+  void initState() {
+    super.initState();
+    _messageController = StreamController();
+    _chunkController = StreamController();
+    _errorController = StreamController();
+
+    GemmaApiServices()
+        .postaStreamEventsGemma(input: widget.query, context)
+        .listen((event) {
+      if (mounted) {
+        setState(() {
+          if (event['type'] == 'chunk') {
+            _chunkController.sink.add(event['data']);
+          } else if (event['type'] == 'message') {
+            ModelErrorProvider errProvider =
+                Provider.of<ModelErrorProvider>(context, listen: false);
+            errProvider.hasStarted = true;
+            _currProgress++;
+            _messageController.sink.add(event['data']);
+          } else if (event['type'] == 'result') {
+            _isFinished = true;
+            _pois.addAll(event['data']);
+          } else if (event['type'] == 'error') {
+            _isError = true;
+            ModelErrorProvider errProvider =
+                Provider.of<ModelErrorProvider>(context, listen: false);
+            errProvider.isError = true;
+            _errorController.sink.add(event['data']);
+            if (event['data'].toString() ==
+                'The server is currently unavailable. Please try again later.') {
+              Connectionprovider connection =
+                  Provider.of<Connectionprovider>(context, listen: false);
+              connection.isAiConnected = false;
+            }
+          }
+        });
+      }
+    });
+  }
+```
+
+3. **Step3: Remember to close the subscription in the dispose method**
+
+```dart
+  @override
+  void dispose() {
+    _messageController.close();
+    _chunkController.close();
+    _errorController.close();
+    super.dispose();
+  }
+```
+
+4. **Step4: Define the listener widgets that should listen to the stream and update the UI accordingly, and wrap them with `StreamBuilder`**
+
+Example:
+
+```dart
+ StreamBuilder<dynamic>(
+                      stream: _chunkController.stream,
+                     builder: (context, snapshot) { ....  } );
+```
+
+
+
+
 
 <br>
 
@@ -782,6 +1111,16 @@ chain = prompt | llm | parser
 
 ## Langserve and FastAPI for deployment
 
+
+
+
+<br>
+
+***
+
+
+
+## Gemini With Langchain flutter package
 
 
 <br>
